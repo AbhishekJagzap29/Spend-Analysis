@@ -14,6 +14,10 @@ class TransactionList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (transactions.isEmpty) {
+      return const SliverToBoxAdapter(child: _EmptyTransactions());
+    }
+
     return SliverList(
       delegate: SliverChildBuilderDelegate(
         (context, index) {
@@ -146,7 +150,7 @@ class _TransactionTileState extends State<_TransactionTile>
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: AppTheme.radiusMd,
+                  shape: BoxShape.circle,
                 ),
                 child: Icon(cat.icon, color: cat.color, size: 22),
               ),
@@ -185,7 +189,7 @@ class _TransactionTileState extends State<_TransactionTile>
                     style: TextStyle(
                       color: txn.isIncome
                           ? AppTheme.accentGreen
-                          : AppTheme.textPrimary,
+                          : AppTheme.accentRed,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
@@ -228,5 +232,65 @@ class _TransactionTileState extends State<_TransactionTile>
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
     ];
     return '${date.day} ${months[date.month - 1]}';
+  }
+}
+
+class _EmptyTransactions extends StatelessWidget {
+  const _EmptyTransactions();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(
+        AppTheme.screenPadding,
+        10,
+        AppTheme.screenPadding,
+        0,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+      decoration: BoxDecoration(
+        color: AppTheme.cardDark,
+        borderRadius: AppTheme.radiusLg,
+        border: Border.all(
+          color: AppTheme.dividerColor.withOpacity(0.5),
+        ),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: AppTheme.accentPrimary.withOpacity(0.12),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.receipt_long_rounded,
+              color: AppTheme.accentSecondary,
+              size: 26,
+            ),
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'No transactions yet',
+            style: TextStyle(
+              color: AppTheme.textPrimary,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Tap the add button to create a new transaction.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppTheme.textTertiary,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

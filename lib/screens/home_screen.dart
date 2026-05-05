@@ -87,6 +87,53 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     return summaries;
   }
 
+  List<String> get _dynamicInsights {
+    final summaries = _categorySummaries;
+    if (summaries.isEmpty) {
+      return [
+        'Add your first expense to unlock spend insights.',
+        'Your dashboard will update instantly as transactions are added.',
+      ];
+    }
+
+    final topCategory = summaries.first;
+    final lastMonthSpend = MockData.lastMonthSpend;
+    final monthlyChange = lastMonthSpend == 0
+        ? 0.0
+        : ((_totalSpend - lastMonthSpend) / lastMonthSpend) * 100;
+    final subscriptionSpend = summaries
+        .where((s) => s.category == TransactionCategory.subscriptions)
+        .fold(0.0, (sum, s) => sum + s.totalAmount);
+    final largeExpenses = _transactions
+        .where((t) => !t.isIncome && t.amount >= 2000)
+        .length;
+
+    final insights = <String>[
+      '${topCategory.category.label} leads this month at ${topCategory.percentage.toStringAsFixed(0)}% of total spend.',
+      monthlyChange >= 0
+          ? 'Monthly spend is ${monthlyChange.abs().toStringAsFixed(1)}% higher than last month.'
+          : 'Monthly spend is ${monthlyChange.abs().toStringAsFixed(1)}% lower than last month.',
+    ];
+
+    if (topCategory.percentage >= 35) {
+      insights.add(
+        '${topCategory.category.label} is above 35% of spend, worth reviewing before month end.',
+      );
+    }
+
+    if (subscriptionSpend > 0) {
+      insights.add(
+        'Subscriptions total ₹${_formatCompactAmount(subscriptionSpend)} across recurring services.',
+      );
+    }
+
+    if (largeExpenses > 0) {
+      insights.add('$largeExpenses high-value transactions crossed ₹2,000.');
+    }
+
+    return insights;
+  }
+
   void _addTransaction(TransactionItem txn) {
     setState(() {
       _transactions.insert(0, txn);
@@ -238,10 +285,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
           // ── AI Insights ──────────────────────────────────────
           SliverToBoxAdapter(
-            child: InsightsBanner(insights: MockData.insights),
+            child: InsightsBanner(insights: _dynamicInsights),
           ),
 
-          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+          const SliverToBoxAdapter(child: SizedBox(height: AppTheme.sectionGap)),
 
           // ── Donut Chart ──────────────────────────────────────
           SliverToBoxAdapter(
@@ -251,7 +298,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             ),
           ),
 
-          const SliverToBoxAdapter(child: SizedBox(height: 20)),
+          const SliverToBoxAdapter(child: SizedBox(height: AppTheme.sectionGap)),
 
           // ── Category Scroll ──────────────────────────────────
           SliverToBoxAdapter(
@@ -265,12 +312,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             ),
           ),
 
-          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+          const SliverToBoxAdapter(child: SizedBox(height: AppTheme.sectionGap)),
 
           // ── Transactions header ──────────────────────────────
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: AppTheme.sectionPadding,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -375,5 +422,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         ),
       ),
     );
+  }
+
+  String _formatCompactAmount(double amount) {
+    if (amount >= 1000) {
+      return '${(amount / 1000).toStringAsFixed(1)}k';
+    }
+    return amount.toStringAsFixed(0);
   }
 }

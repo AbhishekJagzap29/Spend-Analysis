@@ -49,7 +49,7 @@ class _CategoryScrollState extends State<CategoryScroll>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: AppTheme.sectionPadding,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -92,7 +92,7 @@ class _CategoryScrollState extends State<CategoryScroll>
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppTheme.sectionGapSmall),
         SizedBox(
           height: 108,
           child: AnimatedBuilder(

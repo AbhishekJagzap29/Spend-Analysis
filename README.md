@@ -14,10 +14,11 @@ SpendSense is a polished Flutter spend summary screen built for the take-home as
 ## Extra UI Details
 
 - Dark premium dashboard theme with glass-style cards, gradients, and soft glow effects.
-- Animated donut chart showing category-wise spend distribution.
-- Auto-rotating insights banner with simulated spending insights.
+- Animated donut chart showing category-wise spend distribution with percentage legend labels.
+- Auto-rotating insights banner generated from the current transaction totals.
 - Swipe-to-delete transactions with undo snackbar.
 - Add transaction bottom sheet with income/expense toggle, amount, title, description, and category selector.
+- Empty transaction state for filtered or cleared lists.
 - Staggered list and section animations for a smoother first-load experience.
 - Indian Rupee formatting and realistic Indian-context sample transactions.
 

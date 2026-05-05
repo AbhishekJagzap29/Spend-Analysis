@@ -44,8 +44,19 @@ class _InsightsBannerState extends State<InsightsBanner>
     });
   }
 
+  @override
+  void didUpdateWidget(covariant InsightsBanner oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.insights.isNotEmpty && _currentIndex >= widget.insights.length) {
+      _currentIndex = 0;
+    }
+  }
+
   void _nextInsight() {
+    if (widget.insights.isEmpty) return;
+
     _controller.reverse().then((_) {
+      if (!mounted || widget.insights.isEmpty) return;
       setState(() {
         _currentIndex = (_currentIndex + 1) % widget.insights.length;
       });
@@ -62,8 +73,12 @@ class _InsightsBannerState extends State<InsightsBanner>
 
   @override
   Widget build(BuildContext context) {
+    if (widget.insights.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
+      margin: AppTheme.sectionPadding,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(

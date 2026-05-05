@@ -15,6 +15,13 @@ class AppTheme {
   static const Color textTertiary = Color(0xFF6B7094);
   static const Color dividerColor = Color(0xFF2A3052);
 
+  // ── Spacing ──────────────────────────────────────────────────
+  static const double screenPadding = 20;
+  static const double sectionGap = 24;
+  static const double sectionGapSmall = 12;
+  static const EdgeInsets sectionPadding =
+      EdgeInsets.symmetric(horizontal: screenPadding);
+
   // ── Gradients ─────────────────────────────────────────────────
   static const LinearGradient primaryGradient = LinearGradient(
     colors: [Color(0xFF6C63FF), Color(0xFF00D2FF)],

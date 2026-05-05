@@ -45,45 +45,99 @@ class _SpendDonutChartState extends State<SpendDonutChart>
 
   @override
   Widget build(BuildContext context) {
+    final visibleSummaries = widget.summaries.take(5).toList();
+
     return AnimatedBuilder(
       animation: _sweepAnimation,
       builder: (context, child) {
-        return SizedBox(
-          height: 220,
-          child: Stack(
-            alignment: Alignment.center,
+        return Container(
+          margin: AppTheme.sectionPadding,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: AppTheme.cardDark,
+            borderRadius: AppTheme.radiusLg,
+            border: Border.all(
+              color: AppTheme.dividerColor.withOpacity(0.5),
+            ),
+            boxShadow: AppTheme.softShadow,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CustomPaint(
-                size: const Size(200, 200),
-                painter: _DonutPainter(
-                  summaries: widget.summaries,
-                  progress: _sweepAnimation.value,
-                  hoveredIndex: _hoveredIndex,
-                ),
-              ),
-              // Center label
-              Column(
-                mainAxisSize: MainAxisSize.min,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '₹${_formatAmount(widget.totalSpend * _sweepAnimation.value)}',
-                    style: const TextStyle(
+                  const Text(
+                    'Spending Mix',
+                    style: TextStyle(
                       color: AppTheme.textPrimary,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  const Text(
-                    'Total Spent',
-                    style: TextStyle(
+                  Text(
+                    '${widget.summaries.length} categories',
+                    style: const TextStyle(
                       color: AppTheme.textTertiary,
                       fontSize: 12,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                height: 190,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    CustomPaint(
+                      size: const Size(178, 178),
+                      painter: _DonutPainter(
+                        summaries: widget.summaries,
+                        progress: _sweepAnimation.value,
+                        hoveredIndex: _hoveredIndex,
+                      ),
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '₹${_formatAmount(widget.totalSpend * _sweepAnimation.value)}',
+                          style: const TextStyle(
+                            color: AppTheme.textPrimary,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        const Text(
+                          'Total Spent',
+                          style: TextStyle(
+                            color: AppTheme.textTertiary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: List.generate(visibleSummaries.length, (index) {
+                  final summary = visibleSummaries[index];
+                  return _LegendItem(
+                    summary: summary,
+                    isActive: _hoveredIndex == index,
+                    onTapDown: () => setState(() => _hoveredIndex = index),
+                    onTapUp: () => setState(() => _hoveredIndex = null),
+                  );
+                }),
               ),
             ],
           ),
@@ -99,6 +153,79 @@ class _SpendDonutChartState extends State<SpendDonutChart>
     return amount.toStringAsFixed(0).replaceAllMapped(
       RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
       (m) => '${m[1]},',
+    );
+  }
+}
+
+class _LegendItem extends StatelessWidget {
+  final CategorySummary summary;
+  final bool isActive;
+  final VoidCallback onTapDown;
+  final VoidCallback onTapUp;
+
+  const _LegendItem({
+    required this.summary,
+    required this.isActive,
+    required this.onTapDown,
+    required this.onTapUp,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final category = summary.category;
+
+    return GestureDetector(
+      onTapDown: (_) => onTapDown(),
+      onTapCancel: onTapUp,
+      onTapUp: (_) => onTapUp(),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: isActive
+              ? category.color.withOpacity(0.16)
+              : AppTheme.surfaceDark.withOpacity(0.7),
+          borderRadius: AppTheme.radiusFull,
+          border: Border.all(
+            color: isActive
+                ? category.color.withOpacity(0.6)
+                : AppTheme.dividerColor.withOpacity(0.5),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [category.color, category.gradientEnd],
+                ),
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 7),
+            Text(
+              category.label,
+              style: const TextStyle(
+                color: AppTheme.textSecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              '${summary.percentage.toStringAsFixed(0)}%',
+              style: TextStyle(
+                color: category.color,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

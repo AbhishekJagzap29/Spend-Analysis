@@ -65,7 +65,7 @@ class _SummaryCardState extends State<SummaryCard>
         );
       },
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 20),
+        margin: AppTheme.sectionPadding,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
