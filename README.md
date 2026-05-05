@@ -24,17 +24,17 @@ SpendSense is a polished Flutter spend summary screen built for the take-home as
 
 ## Tech Stack
 
-| Area | Details |
-| --- | --- |
-| Framework | Flutter |
-| Language | Dart |
+ Area | Details 
+
+Framework | Flutter 
+Language | Dart |
 | UI | Material 3, custom widgets, CustomPainter |
 | State | Local StatefulWidget/setState |
 | Data | Hardcoded mock data |
 
 ## Project Structure
 
-```text
+
 lib/
   main.dart
   data/
@@ -52,28 +52,27 @@ lib/
     insights_banner.dart
     summary_card.dart
     transaction_list.dart
-```
+
 
 ## Getting Started
 
-```bash
+bash
 flutter pub get
 flutter run
-```
+
 
 To run on a specific device:
 
-```bash
+bash
 flutter devices
 flutter run -d <device-id>
-```
+
 
 ## AI Tools Used
 
 I used AI tools as allowed in the assignment:
 
 | Tool | How it helped |
-| --- | --- |
 | Google Antigravity / Gemini | Helped generate the initial Flutter screen structure, widgets, mock transaction data, theme ideas, and interaction patterns. |
 | ChatGPT / Codex | Helped review the existing implementation, catch a small wiring issue in the summary card data, and polish this README for submission. |
 
